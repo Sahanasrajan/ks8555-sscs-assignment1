@@ -10,14 +10,14 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
-from merkle_proof import (
+from python_rekor_monitor.merkle_proof import (
     DefaultHasher,
     RootMismatchError,
     compute_leaf_hash,
     verify_consistency,
     verify_inclusion,
 )
-from util import extract_public_key
+from python_rekor_monitor.util import extract_public_key
 
 REKOR_URL = "https://rekor.sigstore.dev/api/v1"
 

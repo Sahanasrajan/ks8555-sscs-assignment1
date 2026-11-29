@@ -1,17 +1,24 @@
 [project]
-name = "ks8555-sscs-assignment1"
+name = "python-rekor-monitor-ks8555"
 version = "0.1.0"
-description = "This file helps in sorting out pyproject.toml configuration"
+description = "A CLI tool that verifies Sigstore Rekor transparency log inclusion and consistency proofs"
 authors = [
     {name = "Kanthimathi",email = "121882160+Sahanasrajan@users.noreply.github.com"}
 ]
 readme = "README.md"
-requires-python = ">=3.14"
+license = "MIT"
+keywords = ["sigstore", "rekor", "transparency-log", "supply-chain-security"]
+requires-python = ">=3.11,<4"
 dependencies = [
     "requests (>=2.34.2,<3.0.0)",
     "cryptography (>=50.0.2,<51.0.0)"
 ]
 
+[project.urls]
+Repository = "https://github.com/Sahanasrajan/ks8555-sscs-assignment1"
+
+[project.scripts]
+rekor-monitor = "python_rekor_monitor.main:main"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
@@ -27,8 +34,10 @@ dev = [
     "pytest-cov (>=7.1.0,<8.0.0)",
     "pre-commit (>=4.7.0,<5.0.0)"
 ]
+
 [tool.poetry]
-package-mode = false
+packages = [{ include = "python_rekor_monitor" }]
+exclude = ["tests"]
 
 [tool.ruff]
 line-length = 88
@@ -38,10 +47,11 @@ ignore_missing_imports = true
 
 [tool.bandit]
 exclude_dirs = [".venv", "tests", "part2-outputs"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "--cov=. --cov-report=term-missing"
+addopts = "--cov=python_rekor_monitor --cov-report=term-missing"
 
 [tool.coverage.run]
 omit = ["tests/*"]
