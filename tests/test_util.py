@@ -1,6 +1,6 @@
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
-from util import extract_public_key
+from python_rekor_monitor.util import extract_public_key
 
 
 def test_extract_public_key_returns_pem(signed_artifact):

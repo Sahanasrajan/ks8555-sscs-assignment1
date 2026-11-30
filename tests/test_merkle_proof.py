@@ -2,7 +2,7 @@ import hashlib
 
 import pytest
 
-from merkle_proof import (
+from python_rekor_monitor.merkle_proof import (
     DefaultHasher,
     RootMismatchError,
     compute_leaf_hash,

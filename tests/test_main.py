@@ -3,8 +3,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import main
-from util import extract_public_key
+from python_rekor_monitor import main
+from python_rekor_monitor.util import extract_public_key
 
 
 def fake_response(data):
@@ -44,7 +44,7 @@ def test_get_log_entry_rejects_bad_index():
 
 def test_get_log_entry_and_proof(signed_artifact, capsys):
     entry = signed_artifact["entry"]
-    with patch("main.requests.get", return_value=fake_response({"uuid": entry})):
+    with patch("python_rekor_monitor.main.requests.get", return_value=fake_response({"uuid": entry})):
         assert main.get_log_entry(0, debug=True) == entry
         proof, leaf_hash = main.get_verification_proof(0)
     assert proof["treeSize"] == 1
@@ -57,7 +57,7 @@ def test_get_log_entry_and_proof(signed_artifact, capsys):
 
 def test_inclusion_success(signed_artifact, capsys):
     resp = fake_response({"uuid": signed_artifact["entry"]})
-    with patch("main.requests.get", return_value=resp):
+    with patch("python_rekor_monitor.main.requests.get", return_value=resp):
         main.inclusion(0, signed_artifact["artifact"])
     assert "Offline verification successful" in capsys.readouterr().out
 
@@ -66,7 +66,7 @@ def test_inclusion_tampered_artifact_exits(signed_artifact, capsys):
     with open(signed_artifact["artifact"], "ab") as f:
         f.write(b"tampered")
     resp = fake_response({"uuid": signed_artifact["entry"]})
-    with patch("main.requests.get", return_value=resp), pytest.raises(SystemExit) as e:
+    with patch("python_rekor_monitor.main.requests.get", return_value=resp), pytest.raises(SystemExit) as e:
         main.inclusion(0, signed_artifact["artifact"])
     assert e.value.code == 1
     assert "Verification failed" in capsys.readouterr().out
@@ -76,7 +76,7 @@ def test_inclusion_bad_proof_exits(signed_artifact, capsys):
     entry = signed_artifact["entry"]
     entry["verification"]["inclusionProof"]["rootHash"] = "00" * 32
     resp = fake_response({"uuid": entry})
-    with patch("main.requests.get", return_value=resp), pytest.raises(SystemExit) as e:
+    with patch("python_rekor_monitor.main.requests.get", return_value=resp), pytest.raises(SystemExit) as e:
         main.inclusion(0, signed_artifact["artifact"])
     assert e.value.code == 1
     assert "Inclusion verification failed" in capsys.readouterr().out
@@ -98,13 +98,13 @@ CHECKPOINT = {"treeID": "1", "treeSize": 2, "rootHash": "", "inactiveShards": []
 
 def test_get_latest_checkpoint_debug_writes_file(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    with patch("main.requests.get", return_value=fake_response(CHECKPOINT)):
+    with patch("python_rekor_monitor.main.requests.get", return_value=fake_response(CHECKPOINT)):
         assert main.get_latest_checkpoint(debug=True) == CHECKPOINT
     assert json.loads((tmp_path / "checkpoint.json").read_text()) == CHECKPOINT
 
 
 def _two_leaf_tree():
-    from merkle_proof import DefaultHasher
+    from python_rekor_monitor.merkle_proof import DefaultHasher
 
     a = DefaultHasher.hash_leaf(b"a")
     b = DefaultHasher.hash_leaf(b"b")
@@ -115,7 +115,7 @@ def test_consistency_success(capsys):
     a, b, root = _two_leaf_tree()
     latest = dict(CHECKPOINT, rootHash=root)
     responses = [fake_response(latest), fake_response({"hashes": [b]})]
-    with patch("main.requests.get", side_effect=responses):
+    with patch("python_rekor_monitor.main.requests.get", side_effect=responses):
         main.consistency({"treeID": "1", "treeSize": 1, "rootHash": a}, debug=True)
     assert "Consistency verification successful" in capsys.readouterr().out
 
@@ -125,7 +125,7 @@ def test_consistency_bad_proof_exits(capsys):
     latest = dict(CHECKPOINT, rootHash=root)
     responses = [fake_response(latest), fake_response({"hashes": [a]})]
     with (
-        patch("main.requests.get", side_effect=responses),
+        patch("python_rekor_monitor.main.requests.get", side_effect=responses),
         pytest.raises(SystemExit) as e,
     ):
         main.consistency({"treeID": "1", "treeSize": 1, "rootHash": a})
@@ -146,7 +146,7 @@ def test_consistency_missing_fields(capsys):
 
 def test_cli_checkpoint(capsys, monkeypatch):
     monkeypatch.setattr("sys.argv", ["main.py", "-c", "-d"])
-    with patch("main.get_latest_checkpoint", return_value=CHECKPOINT):
+    with patch("python_rekor_monitor.main.get_latest_checkpoint", return_value=CHECKPOINT):
         main.main()
     out = capsys.readouterr().out
     assert "enabled debug mode" in out
@@ -171,7 +171,7 @@ def test_cli_inclusion_and_consistency(monkeypatch):
             "ab",
         ],
     )
-    with patch("main.inclusion") as inc, patch("main.consistency") as con:
+    with patch("python_rekor_monitor.main.inclusion") as inc, patch("python_rekor_monitor.main.consistency") as con:
         main.main()
     inc.assert_called_once_with(5, "a.md", False)
     con.assert_called_once_with({"treeID": "1", "treeSize": 3, "rootHash": "ab"}, False)

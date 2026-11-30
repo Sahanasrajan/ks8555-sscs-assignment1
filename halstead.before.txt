@@ -1,0 +1,26 @@
+main.py:
+    h1: 4
+    h2: 27
+    N1: 19
+    N2: 27
+    vocabulary: 31
+    length: 46
+    calculated_length: 136.38196255841368
+    volume: 227.8930302777963
+    difficulty: 2.0
+    effort: 455.7860605555926
+    time: 25.321447808644034
+    bugs: 0.0759643434259321
+merkle_proof.py:
+    h1: 12
+    h2: 48
+    N1: 35
+    N2: 68
+    vocabulary: 60
+    length: 103
+    calculated_length: 311.0977500432694
+    volume: 608.4097313476774
+    difficulty: 8.5
+    effort: 5171.482716455258
+    time: 287.3045953586254
+    bugs: 0.20280324378255912

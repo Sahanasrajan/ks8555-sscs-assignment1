@@ -32,3 +32,6 @@ part2-outputs/
 .vscode/
 .idea/
 .DS_Store
+sbom*.json
+cosign.exe
+*.bundle.json
