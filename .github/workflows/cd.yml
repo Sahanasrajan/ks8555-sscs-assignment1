@@ -63,7 +63,6 @@ jobs:
           poetry run cyclonedx-py environment \
             --mc-type application \
             --output-format JSON \
-            --output-reproducible \
             --output-file "dist/sbom-${VERSION}.cdx.json" \
             /tmp/runtime/bin/python
 
