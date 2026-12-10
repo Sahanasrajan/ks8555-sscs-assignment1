@@ -1,6 +1,6 @@
 [project]
 name = "python-rekor-monitor-ks8555"
-version = "0.1.0"
+version = "0.2.0"
 description = "A CLI tool that verifies Sigstore Rekor transparency log inclusion and consistency proofs"
 authors = [
     {name = "Kanthimathi",email = "121882160+Sahanasrajan@users.noreply.github.com"}
