@@ -3,7 +3,7 @@
 [![CI](https://github.com/Sahanasrajan/ks8555-sscs-assignment1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sahanasrajan/ks8555-sscs-assignment1/actions/workflows/ci.yml)
 [![CD](https://github.com/Sahanasrajan/ks8555-sscs-assignment1/actions/workflows/cd.yml/badge.svg)](https://github.com/Sahanasrajan/ks8555-sscs-assignment1/actions/workflows/cd.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Sahanasrajan/ks8555-sscs-assignment1/badge)](https://scorecard.dev/viewer/?uri=github.com/Sahanasrajan/ks8555-sscs-assignment1)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/PROJECT_ID/badge)](https://www.bestpractices.dev/projects/PROJECT_ID)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17988/badge)](https://www.bestpractices.dev/projects/17988)
 
 A command-line tool that verifies software artifacts against the public
 [Sigstore Rekor](https://rekor.sigstore.dev) transparency log. Built for
