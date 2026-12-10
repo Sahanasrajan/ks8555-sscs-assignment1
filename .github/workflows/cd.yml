@@ -1,0 +1,107 @@
+# Continuous Delivery
+#
+# Triggered by pushing a version tag (e.g. v0.2.0). It:
+#   1. checks the tag matches the version in pyproject.toml
+#   2. builds the wheel + sdist with Poetry
+#   3. generates a CycloneDX SBOM with cyclonedx-py
+#   4. attests build provenance and the SBOM (Sigstore-signed, stored by GitHub)
+#   5. uploads everything as a workflow artifact and publishes a GitHub Release
+#
+# Release flow:  bump `version` in pyproject.toml -> merge to main ->
+#   git tag v$(poetry version -s) && git push origin v$(poetry version -s)
+
+name: CD
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build, SBOM, attest & release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the GitHub Release
+      id-token: write      # OIDC token for Sigstore signing of attestations
+      attestations: write  # store attestations on GitHub
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry
+        run: pipx install poetry==2.4.3
+
+      - name: Check tag matches pyproject version
+        run: |
+          VERSION="$(poetry version -s)"
+          if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match pyproject.toml version v${VERSION}"
+            exit 1
+          fi
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Build with Poetry
+        run: poetry build
+
+      - name: Generate SBOM (CycloneDX)
+        run: |
+          poetry install --no-interaction --only dev
+          # Install the built wheel into a clean venv so the SBOM lists exactly
+          # what a user gets at runtime (the package + its dependencies).
+          python -m venv /tmp/runtime
+          /tmp/runtime/bin/pip install --quiet dist/*.whl
+          /tmp/runtime/bin/pip uninstall --quiet --yes pip
+          poetry run cyclonedx-py environment \
+            --mc-type application \
+            --output-format JSON \
+            --output-reproducible \
+            --output-file "dist/sbom-${VERSION}.cdx.json" \
+            /tmp/runtime/bin/python
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.whl
+            dist/*.tar.gz
+
+      # actions/attest-sbom is now a deprecated wrapper around actions/attest;
+      # passing sbom-path to actions/attest produces the same SBOM attestation.
+      - name: Attest SBOM
+        id: attest-sbom
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.whl
+            dist/*.tar.gz
+          sbom-path: dist/sbom-${{ env.VERSION }}.cdx.json
+
+      - name: Collect SBOM attestation bundle
+        run: cp "${{ steps.attest-sbom.outputs.bundle-path }}" "dist/sbom-${VERSION}.intoto.jsonl"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ env.VERSION }}
+          path: dist/
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/*.cdx.json
+            dist/*.intoto.jsonl

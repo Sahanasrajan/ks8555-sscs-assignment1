@@ -1,0 +1,12 @@
+# Keeps Python dependencies and pinned GitHub Actions up to date
+# (also counts toward the Scorecard "Dependency-Update-Tool" check).
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
